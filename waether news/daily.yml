@@ -1,0 +1,30 @@
+name: Daily Weather and News
+
+on:
+  schedule:
+    - cron: "23 1 * * *"   # 6:53 AM IST (UTC 1:23 AM)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Send weather and news mail
+        run: python app.py
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
